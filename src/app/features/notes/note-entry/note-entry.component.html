@@ -1,0 +1,163 @@
+<!-- Header -->
+<app-header
+  [title]="isEditMode() ? 'Edit Note' : 'Daily Log'"
+  [showBack]="true"
+  (onBack)="goBack()"
+>
+</app-header>
+
+<!-- Main Content -->
+<div class="px-5 pb-24">
+  @if (swimmer()) {
+    <!-- Swimmer Identity Header -->
+    <div class="mb-6 flex items-center gap-4">
+      <!-- Avatar -->
+      <div class="w-12 h-12 rounded-full bg-sf-cyan/20 flex items-center justify-center flex-shrink-0">
+        @if (swimmer()!.profileImageUrl) {
+          <img
+            [src]="swimmer()!.profileImageUrl"
+            [alt]="swimmer()!.name"
+            class="w-full h-full rounded-full object-cover"
+          />
+        } @else {
+          <span class="text-sf-cyan font-bold text-sm">
+            {{ getInitials(swimmer()!.name) }}
+          </span>
+        }
+      </div>
+
+      <!-- Info -->
+      <div class="flex-1">
+        <div class="text-sf-text-secondary text-xs mb-1">
+          Observation for
+        </div>
+        <div class="text-sf-text-primary text-lg font-bold mb-2">
+          {{ swimmer()!.name }}
+        </div>
+        <div class="flex flex-wrap gap-2">
+          @if (swimmer()!.group) {
+            <div class="px-3 py-1 bg-sf-badge-elite text-white text-[10px] font-bold uppercase tracking-wide rounded-sf-pill">
+              {{ swimmer()!.group }}
+            </div>
+          }
+          @if (swimmer()!.strokeSpecialty) {
+            <div class="px-3 py-1 bg-sf-badge-stroke-bg text-sf-badge-stroke-text text-[10px] font-bold uppercase tracking-wide rounded-sf-pill">
+              {{ swimmer()!.strokeSpecialty }}
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Training Session Date -->
+    <div class="mb-6">
+      <label class="block text-sf-text-secondary text-[11px] font-semibold uppercase tracking-wider mb-2 ml-4">
+        Training Session Date
+      </label>
+      <div class="relative">
+        <i class="pi pi-calendar absolute left-5 top-1/2 -translate-y-1/2 text-sf-text-secondary"></i>
+        <input
+          type="date"
+          [(ngModel)]="sessionDate"
+          [max]="maxDate"
+          class="w-full pl-12 pr-5 py-3 rounded-sf-pill bg-white shadow-sf-card border-none text-sm focus:outline-none focus:ring-2 focus:ring-sf-cyan/30"
+        />
+      </div>
+    </div>
+
+    <!-- Coach Observations -->
+    <div class="mb-6">
+      <label class="block text-sf-text-secondary text-[11px] font-semibold uppercase tracking-wider mb-2 ml-4">
+        Coach Observations
+      </label>
+      <div class="bg-white rounded-sf-lg shadow-sf-card p-4">
+        <!-- Textarea -->
+        <div class="relative">
+          <i class="pi pi-pencil absolute left-2 top-2 text-sf-text-secondary/30"></i>
+          <textarea
+            [(ngModel)]="content"
+            [maxlength]="maxChars"
+            placeholder="Detail stroke mechanics, split consistency, and effort levels…"
+            rows="8"
+            class="w-full pl-8 pr-2 py-2 bg-transparent border-none text-sm resize-none focus:outline-none placeholder:italic placeholder:text-sf-text-secondary/50"
+          ></textarea>
+        </div>
+
+        <!-- Formatting Toolbar -->
+        <div class="mt-4 pt-4 border-t border-gray-200 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <!-- Bold -->
+            <button
+              type="button"
+              (click)="applyFormatting('bold')"
+              class="w-8 h-8 flex items-center justify-center rounded hover:bg-sf-surface-2 transition-colors"
+              title="Bold (Markdown: **text**)"
+            >
+              <i class="pi pi-bold text-sf-text-secondary"></i>
+            </button>
+
+            <!-- List -->
+            <button
+              type="button"
+              (click)="applyFormatting('list')"
+              class="w-8 h-8 flex items-center justify-center rounded hover:bg-sf-surface-2 transition-colors"
+              title="Bullet list"
+            >
+              <i class="pi pi-list text-sf-text-secondary"></i>
+            </button>
+
+            <!-- Attachment (disabled in v1) -->
+            <button
+              type="button"
+              disabled
+              class="w-8 h-8 flex items-center justify-center rounded opacity-30 cursor-not-allowed"
+              title="Attachments coming soon"
+            >
+              <i class="pi pi-paperclip text-sf-text-secondary"></i>
+            </button>
+          </div>
+
+          <!-- Character Counter -->
+          <div class="text-sf-text-secondary text-[11px] font-semibold">
+            {{ charCount() }} / {{ maxChars }} CHARS
+            @if (charsRemaining() < 50) {
+              <span class="text-amber-600">({{ charsRemaining() }} left)</span>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Post Comment Button -->
+    <button
+      (click)="post()"
+      [disabled]="!isValid() || isSaving()"
+      class="sf-btn-post"
+    >
+      @if (isSaving()) {
+        <i class="pi pi-spin pi-spinner mr-2"></i>
+        {{ isEditMode() ? 'Updating...' : 'Posting...' }}
+      } @else {
+        <i class="pi pi-{{ isEditMode() ? 'check' : 'send' }} mr-2"></i>
+        {{ isEditMode() ? 'Update Comment' : 'Post Comment' }}
+      }
+    </button>
+  } @else {
+    <!-- No Swimmer Selected -->
+    <div class="text-center py-12">
+      <i class="pi pi-user text-4xl text-sf-text-secondary/30 mb-3"></i>
+      <p class="text-sf-text-secondary mb-4">
+        No swimmer selected
+      </p>
+      <button
+        (click)="goBack()"
+        class="px-6 py-3 bg-sf-cyan text-white rounded-sf-pill font-semibold hover:bg-sf-cyan/90 transition-colors"
+      >
+        Go Back
+      </button>
+    </div>
+  }
+</div>
+
+<!-- Bottom Navigation -->
+<app-bottom-nav></app-bottom-nav>

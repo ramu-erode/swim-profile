@@ -1,0 +1,179 @@
+<!-- Header -->
+<app-header
+  [title]="isEditMode() ? 'Edit Swimmer' : 'Add Swimmer'"
+  [showBack]="true"
+  (onBack)="goBack()"
+>
+</app-header>
+
+<!-- Main Content -->
+<div class="pb-24">
+  <!-- Hero Image Area -->
+  <div class="relative h-48 bg-gradient-to-br from-sf-navy to-sf-navy-mid mb-6">
+    @if (profileImageUrl()) {
+      <img
+        [src]="profileImageUrl()"
+        alt="Profile"
+        class="w-full h-full object-cover"
+      />
+    } @else {
+      <!-- Placeholder pattern/gradient -->
+      <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-sf-navy/90 to-sf-cyan/20">
+        <i class="pi pi-user text-white/30 text-6xl"></i>
+      </div>
+    }
+
+    <!-- Overlay gradient -->
+    <div class="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
+
+    <!-- Upload FAB -->
+    <button
+      (click)="uploadPhoto()"
+      class="absolute bottom-4 right-4 w-12 h-12 bg-sf-cyan rounded-full flex items-center justify-center shadow-sf-fab hover:bg-sf-cyan/90 transition-colors"
+    >
+      <i class="pi pi-camera text-white text-lg"></i>
+    </button>
+  </div>
+
+  <!-- Form Fields -->
+  <div class="px-5 space-y-6">
+    <!-- Full Name -->
+    <div>
+      <label class="block text-sf-text-secondary text-[11px] font-semibold uppercase tracking-wide mb-2 ml-4">
+        Full Name
+      </label>
+      <div class="relative">
+        <i class="pi pi-user absolute left-5 top-1/2 -translate-y-1/2 text-sf-text-secondary"></i>
+        <input
+          type="text"
+          [(ngModel)]="name"
+          placeholder="Enter athlete's name"
+          class="w-full pl-12 pr-5 py-3 rounded-sf-pill bg-sf-surface-2 border-none text-sm focus:outline-none focus:ring-2 focus:ring-sf-cyan/30"
+        />
+      </div>
+    </div>
+
+    <!-- Date of Birth -->
+    <div>
+      <label class="block text-sf-text-secondary text-[11px] font-semibold uppercase tracking-wide mb-2 ml-4">
+        Date of Birth
+      </label>
+      <div class="relative">
+        <i class="pi pi-calendar absolute left-5 top-1/2 -translate-y-1/2 text-sf-text-secondary"></i>
+        <input
+          type="date"
+          [(ngModel)]="dateOfBirth"
+          class="w-full pl-12 pr-5 py-3 rounded-sf-pill bg-sf-surface-2 border-none text-sm focus:outline-none focus:ring-2 focus:ring-sf-cyan/30"
+        />
+      </div>
+    </div>
+
+    <!-- Group Selection -->
+    <div>
+      <label class="block text-sf-text-secondary text-[11px] font-semibold uppercase tracking-wide mb-2 ml-4">
+        Group Selection
+      </label>
+      <div class="relative">
+        <i class="pi pi-users absolute left-5 top-1/2 -translate-y-1/2 text-sf-text-secondary z-10"></i>
+        <select
+          [(ngModel)]="group"
+          class="w-full pl-12 pr-5 py-3 rounded-sf-pill bg-sf-surface-2 border-none text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-sf-cyan/30"
+        >
+          <option value="" disabled>Select training group</option>
+          @for (g of groupOptions; track g) {
+            <option [value]="g">{{ g }}</option>
+          }
+        </select>
+        <i class="pi pi-chevron-down absolute right-5 top-1/2 -translate-y-1/2 text-sf-text-secondary pointer-events-none"></i>
+      </div>
+    </div>
+
+    <!-- Stroke Specialty -->
+    <div>
+      <label class="block text-sf-text-secondary text-[11px] font-semibold uppercase tracking-wide mb-2 ml-4">
+        Stroke Specialty (Optional)
+      </label>
+      <div class="relative">
+        <i class="pi pi-flag absolute left-5 top-1/2 -translate-y-1/2 text-sf-text-secondary z-10"></i>
+        <select
+          [(ngModel)]="strokeSpecialty"
+          class="w-full pl-12 pr-5 py-3 rounded-sf-pill bg-sf-surface-2 border-none text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-sf-cyan/30"
+        >
+          <option value="">None selected</option>
+          @for (stroke of strokeOptions; track stroke) {
+            <option [value]="stroke">{{ stroke }}</option>
+          }
+        </select>
+        <i class="pi pi-chevron-down absolute right-5 top-1/2 -translate-y-1/2 text-sf-text-secondary pointer-events-none"></i>
+      </div>
+    </div>
+
+    <!-- Bottom Row: Jersey Number + Status -->
+    <div class="grid grid-cols-2 gap-3 mt-6">
+      <!-- Jersey Number Card -->
+      <div class="bg-white rounded-sf-lg p-4 border-2 border-transparent focus-within:border-sf-cyan transition-colors">
+        <i class="pi pi-hashtag text-sf-text-secondary text-xl mb-2"></i>
+        <div class="text-[11px] text-sf-text-secondary font-semibold uppercase tracking-wide mb-2">
+          Jersey #
+        </div>
+        <input
+          type="number"
+          [(ngModel)]="jerseyNumber"
+          placeholder="00"
+          min="1"
+          max="999"
+          class="w-full text-2xl font-bold text-sf-text-primary bg-transparent border-none focus:outline-none"
+        />
+      </div>
+
+      <!-- Status Card -->
+      <button
+        type="button"
+        (click)="toggleStatus()"
+        class="rounded-sf-lg p-4 transition-colors"
+        [class.bg-sf-navy]="status() === 'active'"
+        [class.bg-white]="status() === 'inactive'"
+        [class.border-2]="status() === 'inactive'"
+        [class.border-gray-200]="status() === 'inactive'"
+      >
+        <i
+          class="pi pi-check-circle text-xl mb-2"
+          [class.text-white]="status() === 'active'"
+          [class.text-sf-text-secondary]="status() === 'inactive'"
+        ></i>
+        <div
+          class="text-[11px] font-semibold uppercase tracking-wide mb-2"
+          [class.text-white/65]="status() === 'active'"
+          [class.text-sf-text-secondary]="status() === 'inactive'"
+        >
+          Status
+        </div>
+        <div
+          class="text-lg font-bold"
+          [class.text-white]="status() === 'active'"
+          [class.text-sf-text-primary]="status() === 'inactive'"
+        >
+          {{ status() === 'active' ? 'Active' : 'Inactive' }}
+        </div>
+      </button>
+    </div>
+
+    <!-- Save Button -->
+    <button
+      (click)="save()"
+      [disabled]="!isValid() || isSaving()"
+      class="sf-btn-post mt-8"
+    >
+      @if (isSaving()) {
+        <i class="pi pi-spin pi-spinner mr-2"></i>
+        Saving...
+      } @else {
+        <i class="pi pi-check mr-2"></i>
+        {{ isEditMode() ? 'Update Swimmer' : 'Add Swimmer' }}
+      }
+    </button>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<app-bottom-nav></app-bottom-nav>

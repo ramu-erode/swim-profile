@@ -1,0 +1,177 @@
+/* Tailwind Directives */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Google Fonts - Lexend */
+@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap');
+
+/* PrimeIcons */
+@import 'primeicons/primeicons.css';
+
+/* SwimFlow Design Tokens */
+:root {
+  /* Brand colours */
+  --sf-navy:        #0D1B3E;   /* Primary dark — hero cards, nav */
+  --sf-navy-mid:    #1A2B54;   /* Secondary dark — profile card bg */
+  --sf-cyan:        #00D4D8;   /* Accent — FAB, active badges, PB stat */
+  --sf-cyan-light:  #E0FAFA;   /* Accent tint — attendance chip bg */
+
+  /* Surface / background */
+  --sf-bg:          #F0F2F6;   /* App background (light grey) */
+  --sf-surface:     #FFFFFF;   /* Card / input surface */
+  --sf-surface-2:   #F5F7FA;   /* Inset / secondary card bg */
+
+  /* Text */
+  --sf-text-primary:      #0D1B3E;
+  --sf-text-secondary:    #6B7A99;
+  --sf-text-on-dark:      #FFFFFF;
+  --sf-text-on-dark-muted: rgba(255, 255, 255, 0.65);
+
+  /* Group / squad badge */
+  --sf-badge-elite:  #1A2B54;
+  --sf-badge-senior: #1A2B54;
+  --sf-badge-junior: #1A2B54;
+
+  /* Stroke specialty badge */
+  --sf-badge-stroke-bg:   #E0FAFA;
+  --sf-badge-stroke-text: #00D4D8;
+
+  /* Radius scale */
+  --sf-radius-sm:   8px;
+  --sf-radius-md:   16px;
+  --sf-radius-lg:   24px;
+  --sf-radius-xl:   32px;
+  --sf-radius-pill: 999px;
+
+  /* Shadows */
+  --sf-shadow-card: 0 2px 12px rgba(13, 27, 62, 0.08);
+  --sf-shadow-fab:  0 4px 16px rgba(0, 212, 216, 0.35);
+}
+
+/* Global Base Styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Lexend', sans-serif;
+  background-color: var(--sf-bg);
+  color: var(--sf-text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* PrimeNG Overrides */
+
+/* Pill inputs */
+.p-inputtext, .p-select, .p-dropdown {
+  border-radius: var(--sf-radius-pill) !important;
+  background: var(--sf-surface-2) !important;
+  border: none !important;
+  padding: 12px 20px !important;
+  font-family: 'Lexend', sans-serif !important;
+  font-size: 14px !important;
+}
+
+.p-inputtextarea {
+  border-radius: var(--sf-radius-md) !important;
+  background: var(--sf-surface-2) !important;
+  border: none !important;
+  padding: 16px 20px !important;
+  font-family: 'Lexend', sans-serif !important;
+  font-size: 14px !important;
+}
+
+/* Primary button (navy pill) */
+.p-button.sf-btn-primary {
+  background: var(--sf-navy) !important;
+  border-radius: var(--sf-radius-pill) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.05em !important;
+  border: none !important;
+  font-family: 'Lexend', sans-serif !important;
+}
+
+/* CTA button (navy, full-width, icon left) */
+.sf-btn-post {
+  background: var(--sf-navy) !important;
+  border-radius: var(--sf-radius-pill) !important;
+  width: 100% !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  border: none !important;
+  font-family: 'Lexend', sans-serif !important;
+  padding: 14px 24px !important;
+  color: white !important;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sf-btn-post:hover {
+  background: var(--sf-navy-mid) !important;
+  transform: translateY(-1px);
+}
+
+.sf-btn-post:disabled {
+  opacity: 0.5 !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+}
+
+/* Calendar/Date picker overrides */
+.p-calendar .p-inputtext {
+  padding-left: 40px !important;
+}
+
+/* Dropdown overrides */
+.p-dropdown-panel {
+  border-radius: var(--sf-radius-md) !important;
+  box-shadow: var(--sf-shadow-card) !important;
+}
+
+/* Card */
+.sf-card {
+  background: var(--sf-surface);
+  border-radius: var(--sf-radius-md);
+  box-shadow: var(--sf-shadow-card);
+  padding: 20px;
+}
+
+/* Utility Classes */
+.sf-text-muted {
+  color: var(--sf-text-secondary);
+}
+
+.sf-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: var(--sf-radius-pill);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sf-badge-group {
+  background: var(--sf-badge-elite);
+  color: var(--sf-text-on-dark);
+}
+
+.sf-badge-stroke {
+  background: var(--sf-badge-stroke-bg);
+  color: var(--sf-badge-stroke-text);
+}
+
+.sf-badge-status-active {
+  background: #E8F5E9;
+  color: #2E7D32;
+}
+
+.sf-badge-status-inactive {
+  background: #FFEBEE;
+  color: #C62828;
+}

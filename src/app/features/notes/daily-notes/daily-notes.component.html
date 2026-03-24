@@ -1,0 +1,153 @@
+<!-- Header -->
+<app-header title="Daily Log">
+  <button
+    (click)="addNote()"
+    class="w-10 h-10 flex items-center justify-center rounded-full bg-sf-cyan hover:bg-sf-cyan/90 transition-colors"
+  >
+    <i class="pi pi-plus text-white text-lg"></i>
+  </button>
+</app-header>
+
+<!-- Main Content -->
+<div class="px-5 pb-24">
+  <!-- Date Header -->
+  <div class="mb-6">
+    <h2 class="text-sf-text-primary text-2xl font-bold mb-1">
+      Today's Notes
+    </h2>
+    <p class="text-sf-text-secondary text-sm">
+      {{ formatDate(today) }}
+    </p>
+  </div>
+
+  @if (isLoading()) {
+    <!-- Loading State -->
+    <div class="flex items-center justify-center py-12">
+      <i class="pi pi-spin pi-spinner text-4xl text-sf-cyan"></i>
+    </div>
+  } @else if (todayNotes().length === 0) {
+    <!-- Empty State -->
+    <div class="text-center py-12">
+      <i class="pi pi-book text-4xl text-sf-text-secondary/30 mb-3"></i>
+      <p class="text-sf-text-secondary mb-4">
+        No notes for today yet
+      </p>
+      <button
+        (click)="addNote()"
+        class="px-6 py-3 bg-sf-cyan text-white rounded-sf-pill font-semibold hover:bg-sf-cyan/90 transition-colors"
+      >
+        Add First Note
+      </button>
+    </div>
+  } @else {
+    <!-- Notes List -->
+    <div class="space-y-4">
+      @for (note of todayNotes(); track note.id) {
+        <div class="bg-white rounded-sf-md shadow-sf-card p-4">
+          <!-- Swimmer Header -->
+          <div class="flex items-center gap-3 mb-3">
+            <div
+              (click)="navigateToSwimmer(note.swimmerId)"
+              class="flex items-center gap-3 flex-1 cursor-pointer hover:opacity-80 transition-opacity"
+            >
+              <!-- Avatar -->
+              <div class="w-10 h-10 rounded-full bg-sf-cyan/20 flex items-center justify-center flex-shrink-0">
+                @if (getSwimmer(note.swimmerId)?.profileImageUrl) {
+                  <img
+                    [src]="getSwimmer(note.swimmerId)!.profileImageUrl!"
+                    [alt]="getSwimmerName(note.swimmerId)"
+                    class="w-full h-full rounded-full object-cover"
+                  />
+                } @else {
+                  <span class="text-sf-cyan font-bold text-xs">
+                    {{ getInitials(getSwimmerName(note.swimmerId)) }}
+                  </span>
+                }
+              </div>
+
+              <!-- Name and Group -->
+              <div class="flex-1">
+                <div class="font-semibold text-sf-text-primary">
+                  {{ getSwimmerName(note.swimmerId) }}
+                </div>
+                @if (getSwimmer(note.swimmerId)?.group) {
+                  <div class="text-xs text-sf-text-secondary">
+                    {{ getSwimmer(note.swimmerId)!.group }}
+                  </div>
+                }
+              </div>
+
+              <i class="pi pi-chevron-right text-sf-text-secondary"></i>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-1">
+              <button
+                (click)="editNote(note.id, $event)"
+                class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-sf-surface-2 transition-colors"
+                title="Edit note"
+              >
+                <i class="pi pi-pencil text-sf-text-secondary text-sm"></i>
+              </button>
+              <button
+                (click)="deleteNote(note.id, $event)"
+                class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-red-50 transition-colors"
+                title="Delete note"
+              >
+                <i class="pi pi-trash text-red-500 text-sm"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Divider -->
+          <div class="border-t border-gray-100 mb-3"></div>
+
+          <!-- Note Content -->
+          <p class="text-sf-text-primary text-sm leading-relaxed whitespace-pre-wrap">
+            {{ note.content }}
+          </p>
+
+          <!-- Tags -->
+          @if (note.tags && note.tags.length > 0) {
+            <div class="flex flex-wrap gap-2 mt-3">
+              @for (tag of note.tags; track tag) {
+                <span class="px-2 py-1 bg-sf-cyan-light text-sf-cyan text-xs font-semibold rounded">
+                  #{{ tag }}
+                </span>
+              }
+            </div>
+          }
+
+          <!-- Timestamp -->
+          <div class="mt-3 text-xs text-sf-text-secondary">
+            Posted {{ formatTime(note.createdAt) }}
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Summary Card -->
+    <div class="mt-6 bg-sf-navy rounded-sf-lg p-5 text-center">
+      <div class="text-white/65 text-[11px] font-semibold uppercase tracking-wider mb-2">
+        Notes Today
+      </div>
+      <div class="text-white text-4xl font-bold mb-1">
+        {{ todayNotes().length }}
+      </div>
+      <div class="text-white/75 text-sm">
+        {{ todayNotes().length === 1 ? 'observation' : 'observations' }} recorded
+      </div>
+    </div>
+  }
+
+  <!-- Add Note FAB -->
+  <button
+    (click)="addNote()"
+    class="fixed bottom-24 right-5 w-14 h-14 bg-sf-cyan rounded-full flex items-center justify-center shadow-sf-fab hover:bg-sf-cyan/90 transition-all hover:scale-105"
+  >
+    <i class="pi pi-plus text-white text-xl"></i>
+  </button>
+</div>
+
+<!-- Bottom Navigation -->
+<app-bottom-nav></app-bottom-nav>
