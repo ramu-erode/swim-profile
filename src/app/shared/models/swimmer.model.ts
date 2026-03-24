@@ -19,12 +19,17 @@ export interface Swimmer {
 }
 
 export const SWIM_GROUPS = [
-  'Elite Squad',
-  'Elite Performance',
-  'Senior',
-  'Junior',
-  'Masters',
-  'Development'
+  'Level 1',
+  'Level 2',
+  'Level 3',
+  'Level 4',
+  'Level 5',
+  'Level 6',
+  'Level 7',
+  'Level 8',
+  'Level 9',
+  
+  
 ] as const;
 
 export const STROKE_SPECIALTIES = [
