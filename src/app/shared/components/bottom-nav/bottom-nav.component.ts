@@ -1,4 +1,4 @@
-import { Component, computed, signal, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule, NavigationEnd } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -47,7 +47,8 @@ export class BottomNavComponent {
 
   tabs: NavTab[] = [
     { route: '/swimmers', icon: 'users', label: 'SWIMMERS' },
-    { route: '/notes/today', icon: 'book', label: 'DAILY LOG' }
+    { route: '/notes/today', icon: 'book', label: 'DAILY LOG' },
+    { route: '/attendance', icon: 'check-square', label: 'ATTENDANCE' }
   ];
 
   // Track current URL
@@ -72,6 +73,9 @@ export class BottomNavComponent {
     }
     if (route === '/notes/today') {
       return url.startsWith('/notes');
+    }
+    if (route === '/attendance') {
+      return url.startsWith('/attendance');
     }
     return url === route;
   }

@@ -111,12 +111,14 @@ export class SyncService {
       console.log('Starting sync...');
 
       // Get dirty records
-      const [dirtySwimmers, dirtyNotes] = await Promise.all([
+      const [dirtySwimmers, dirtyNotes, dirtyAttendance, dirtyGroups] = await Promise.all([
         this.db.getDirtySwimmers(),
-        this.db.getDirtyNotes()
+        this.db.getDirtyNotes(),
+        this.db.getDirtyAttendance(),
+        this.db.getDirtyGroups()
       ]);
 
-      console.log(`Syncing ${dirtySwimmers.length} swimmers, ${dirtyNotes.length} notes`);
+      console.log(`Syncing ${dirtySwimmers.length} swimmers, ${dirtyNotes.length} notes, ${dirtyAttendance.length} attendance, ${dirtyGroups.length} groups`);
 
       // Sync swimmers
       for (const swimmer of dirtySwimmers) {
@@ -139,6 +141,28 @@ export class SyncService {
         } catch (error) {
           console.error(`Error syncing note ${note.id}:`, error);
           // Continue with other records even if one fails
+        }
+      }
+
+      // Sync attendance
+      for (const record of dirtyAttendance) {
+        try {
+          await this.supabase.upsertAttendance(record);
+          await this.db.markAttendanceSynced(record.id);
+          console.log(`Synced attendance: ${record.id}`);
+        } catch (error) {
+          console.error(`Error syncing attendance ${record.id}:`, error);
+        }
+      }
+
+      // Sync groups
+      for (const group of dirtyGroups) {
+        try {
+          await this.supabase.upsertGroup(group);
+          await this.db.markGroupSynced(group.id);
+          console.log(`Synced group: ${group.name}`);
+        } catch (error) {
+          console.error(`Error syncing group ${group.id}:`, error);
         }
       }
 

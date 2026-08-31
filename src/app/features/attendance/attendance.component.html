@@ -1,0 +1,164 @@
+<!-- Header -->
+<app-header title="Attendance" [showBack]="false">
+  <button
+    (click)="navigateToReport()"
+    class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-white/10 transition-colors"
+    title="Attendance Report"
+  >
+    <i class="pi pi-chart-bar text-white text-lg"></i>
+  </button>
+</app-header>
+
+<!-- Main Content -->
+<div class="px-5 pb-28">
+
+  <!-- Date + Group Selectors -->
+  <div class="space-y-3 mb-5 mt-2">
+
+    <!-- Date Picker -->
+    <div>
+      <label class="block text-sf-text-secondary text-[11px] font-semibold uppercase tracking-wide mb-2 ml-1">
+        Session Date
+      </label>
+      <div class="relative">
+        <i class="pi pi-calendar absolute left-5 top-1/2 -translate-y-1/2 text-sf-text-secondary z-10"></i>
+        <input
+          type="date"
+          [ngModel]="selectedDate()"
+          (ngModelChange)="selectedDate.set($event)"
+          [max]="today"
+          class="w-full pl-12 pr-5 py-3 rounded-sf-pill bg-sf-surface-2 border-none text-sm focus:outline-none focus:ring-2 focus:ring-sf-cyan/30"
+        />
+      </div>
+    </div>
+
+    <!-- Group Dropdown -->
+    <div>
+      <label class="block text-sf-text-secondary text-[11px] font-semibold uppercase tracking-wide mb-2 ml-1">
+        Training Group
+      </label>
+      <div class="relative">
+        <i class="pi pi-users absolute left-5 top-1/2 -translate-y-1/2 text-sf-text-secondary z-10"></i>
+        <select
+          [ngModel]="selectedGroup()"
+          (ngModelChange)="selectedGroup.set($event)"
+          class="w-full pl-12 pr-10 py-3 rounded-sf-pill bg-sf-surface-2 border-none text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-sf-cyan/30"
+        >
+          <option value="" disabled>Select group</option>
+          @for (g of groupOptions(); track g) {
+            <option [value]="g">{{ g }}</option>
+          }
+        </select>
+        <i class="pi pi-chevron-down absolute right-5 top-1/2 -translate-y-1/2 text-sf-text-secondary pointer-events-none"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- No group selected -->
+  @if (!selectedGroup()) {
+    <div class="bg-white rounded-sf-lg shadow-sf-card p-10 text-center mt-6">
+      <i class="pi pi-users text-5xl text-sf-text-secondary/25 mb-4"></i>
+      <p class="text-sf-text-secondary text-sm">Select a group to take attendance</p>
+    </div>
+  }
+
+  <!-- Group selected — show attendance UI -->
+  @if (selectedGroup()) {
+
+    <!-- Bulk Actions + Count -->
+    <div class="flex items-center justify-between mb-4">
+      <span class="text-sf-text-secondary text-sm font-medium">
+        @if (isLoading()) {
+          Loading...
+        } @else {
+          {{ presentCount() }} / {{ groupSwimmers().length }} present
+        }
+      </span>
+      <div class="flex gap-2">
+        <button
+          (click)="clearAll()"
+          [disabled]="presentCount() === 0 || isLoading()"
+          class="px-4 py-1.5 rounded-sf-pill text-xs font-semibold border border-gray-300 text-sf-text-secondary hover:bg-sf-surface-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          Unmark All
+        </button>
+        <button
+          (click)="markAll()"
+          [disabled]="allPresent() || groupSwimmers().length === 0 || isLoading()"
+          class="px-4 py-1.5 rounded-sf-pill text-xs font-semibold bg-sf-cyan text-white hover:bg-sf-cyan/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          Mark All
+        </button>
+      </div>
+    </div>
+
+    <!-- No swimmers in group -->
+    @if (!isLoading() && groupSwimmers().length === 0) {
+      <div class="bg-white rounded-sf-lg shadow-sf-card p-10 text-center">
+        <i class="pi pi-user text-5xl text-sf-text-secondary/25 mb-4"></i>
+        <p class="text-sf-text-secondary text-sm">No active swimmers in this group</p>
+      </div>
+    }
+
+    <!-- Swimmer List -->
+    @if (groupSwimmers().length > 0) {
+      <div class="space-y-2">
+        @for (swimmer of groupSwimmers(); track swimmer.id) {
+          <button
+            type="button"
+            (click)="toggle(swimmer)"
+            [disabled]="isLoading()"
+            class="w-full flex items-center gap-4 p-4 rounded-sf-lg shadow-sf-card transition-all"
+            [class.bg-sf-cyan]="attendanceService.presentIds().has(swimmer.id)"
+            [class.bg-white]="!attendanceService.presentIds().has(swimmer.id)"
+          >
+            <!-- Avatar -->
+            <div
+              class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold shrink-0"
+              [class.bg-white/25]="attendanceService.presentIds().has(swimmer.id)"
+              [class.text-white]="attendanceService.presentIds().has(swimmer.id)"
+              [class.bg-sf-surface-2]="!attendanceService.presentIds().has(swimmer.id)"
+              [class.text-sf-text-secondary]="!attendanceService.presentIds().has(swimmer.id)"
+            >
+              {{ getInitials(swimmer.name) }}
+            </div>
+
+            <!-- Name + Jersey -->
+            <div class="flex-1 text-left">
+              <div
+                class="font-semibold text-sm"
+                [class.text-white]="attendanceService.presentIds().has(swimmer.id)"
+                [class.text-sf-text-primary]="!attendanceService.presentIds().has(swimmer.id)"
+              >
+                {{ swimmer.name }}
+              </div>
+              @if (swimmer.jerseyNumber) {
+                <div
+                  class="text-xs"
+                  [class.text-white/70]="attendanceService.presentIds().has(swimmer.id)"
+                  [class.text-sf-text-secondary]="!attendanceService.presentIds().has(swimmer.id)"
+                >
+                  #{{ swimmer.jerseyNumber }}
+                </div>
+              }
+            </div>
+
+            <!-- Check indicator -->
+            <div
+              class="w-7 h-7 rounded-full flex items-center justify-center shrink-0"
+              [class.bg-white]="attendanceService.presentIds().has(swimmer.id)"
+              [class.bg-gray-200]="!attendanceService.presentIds().has(swimmer.id)"
+            >
+              @if (attendanceService.presentIds().has(swimmer.id)) {
+                <i class="pi pi-check text-sf-cyan text-sm font-bold"></i>
+              }
+            </div>
+          </button>
+        }
+      </div>
+    }
+  }
+</div>
+
+<!-- Bottom Navigation -->
+<app-bottom-nav></app-bottom-nav>

@@ -3,6 +3,8 @@ import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { environment } from '../../../environments/environment';
 import { Swimmer } from '../../shared/models/swimmer.model';
 import { Note } from '../../shared/models/note.model';
+import { AttendanceRecord } from '../../shared/models/attendance.model';
+import { Group } from '../../shared/models/group.model';
 
 @Injectable({
   providedIn: 'root'
@@ -114,6 +116,47 @@ export class SupabaseService {
     }
   }
 
+  /**
+   * Upsert a group to Supabase
+   */
+  async upsertGroup(group: Group): Promise<void> {
+    try {
+      const { error } = await this.supabase
+        .from('groups')
+        .upsert({
+          id: group.id,
+          name: group.name,
+          order: group.order,
+          created_at: group.createdAt,
+          updated_at: group.updatedAt,
+          deleted: group._deleted || false
+        }, { onConflict: 'id' });
+
+      if (error) throw error;
+    } catch (error) {
+      console.error('Error upserting group to Supabase:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Upsert an attendance record to Supabase
+   */
+  async upsertAttendance(record: AttendanceRecord): Promise<void> {
+    try {
+      const dbRecord = this.mapAttendanceToDb(record);
+
+      const { error } = await this.supabase
+        .from('attendance')
+        .upsert(dbRecord, { onConflict: 'id' });
+
+      if (error) throw error;
+    } catch (error) {
+      console.error('Error upserting attendance to Supabase:', error);
+      throw error;
+    }
+  }
+
   // ===== MAPPING HELPERS =====
 
   /**
@@ -191,8 +234,23 @@ export class SupabaseService {
       tags: record.tags,
       createdAt: record.created_at,
       updatedAt: record.updated_at,
-      syncedAt: new Date().toISOString(), // Mark as synced since we just fetched it
+      syncedAt: new Date().toISOString(),
       _deleted: record.deleted
+    };
+  }
+
+  /**
+   * Map AttendanceRecord from TypeScript (camelCase) to Database (snake_case)
+   */
+  private mapAttendanceToDb(record: AttendanceRecord): any {
+    return {
+      id: record.id,
+      swimmer_id: record.swimmerId,
+      date: record.date,
+      group_name: record.group,
+      created_at: record.createdAt,
+      updated_at: record.updatedAt,
+      deleted: record._deleted || false
     };
   }
 }

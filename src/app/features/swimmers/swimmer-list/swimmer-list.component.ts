@@ -60,6 +60,10 @@ export class SwimmerListComponent {
     this.router.navigate(['/swimmers/new']);
   }
 
+  navigateToGroups(): void {
+    this.router.navigate(['/groups']);
+  }
+
   navigateToDetail(id: string): void {
     this.router.navigate(['/swimmers', id]);
   }

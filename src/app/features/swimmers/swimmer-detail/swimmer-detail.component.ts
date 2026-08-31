@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute } from '@angular/router';
 import { SwimmerService } from '../../../core/services/swimmer.service';
 import { NoteService } from '../../../core/services/note.service';
+import { AttendanceService } from '../../../core/services/attendance.service';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
 import { BottomNavComponent } from '../../../shared/components/bottom-nav/bottom-nav.component';
 import { Swimmer } from '../../../shared/models/swimmer.model';
@@ -23,11 +24,13 @@ export class SwimmerDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private swimmerService = inject(SwimmerService);
   private noteService = inject(NoteService);
+  private attendanceService = inject(AttendanceService);
   private router = inject(Router);
 
   swimmerId = signal<string>('');
   swimmer = signal<Swimmer | null>(null);
   notes = signal<Note[]>([]);
+  attendanceSummary = signal<{ attended: number; total: number } | null>(null);
   isLoading = signal(true);
 
   // Sorted notes (newest first)
@@ -52,6 +55,11 @@ export class SwimmerDetailComponent implements OnInit {
 
       this.swimmer.set(swimmer || null);
       this.notes.set(notes);
+
+      if (swimmer?.group) {
+        const summary = await this.attendanceService.getAttendanceSummary(swimmer.id, swimmer.group);
+        this.attendanceSummary.set(summary);
+      }
     } catch (error) {
       console.error('Error loading swimmer detail:', error);
     } finally {

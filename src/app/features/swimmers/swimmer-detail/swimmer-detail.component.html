@@ -125,16 +125,17 @@
         }
 
         <!-- Divider -->
-        @if (swimmer()!.weeklyVolumeMeters && swimmer()!.attendancePercent) {
+        @if (swimmer()!.weeklyVolumeMeters && attendanceSummary() && attendanceSummary()!.total > 0) {
           <div class="border-t border-gray-200"></div>
         }
 
-        <!-- Attendance -->
-        @if (swimmer()!.attendancePercent) {
+        <!-- Attendance (computed from real records) -->
+        @if (attendanceSummary() && attendanceSummary()!.total > 0) {
           <div class="bg-sf-cyan-light rounded-sf-pill px-3 py-1.5 flex items-center gap-2">
             <div class="w-2 h-2 bg-green-500 rounded-full"></div>
             <span class="text-xs font-semibold text-sf-text-primary">
-              Attendance: {{ swimmer()!.attendancePercent }}%
+              {{ attendanceSummary()!.attended }}/{{ attendanceSummary()!.total }} sessions
+              · {{ (attendanceSummary()!.attended / attendanceSummary()!.total * 100).toFixed(0) }}%
             </span>
           </div>
         }

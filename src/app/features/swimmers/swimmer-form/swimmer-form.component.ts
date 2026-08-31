@@ -3,9 +3,10 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { SwimmerService } from '../../../core/services/swimmer.service';
+import { GroupService } from '../../../core/services/group.service';
 import { HeaderComponent } from '../../../shared/components/header/header.component';
 import { BottomNavComponent } from '../../../shared/components/bottom-nav/bottom-nav.component';
-import { SWIM_GROUPS, STROKE_SPECIALTIES } from '../../../shared/models/swimmer.model';
+import { STROKE_SPECIALTIES } from '../../../shared/models/swimmer.model';
 
 @Component({
   selector: 'app-swimmer-form',
@@ -22,6 +23,7 @@ import { SWIM_GROUPS, STROKE_SPECIALTIES } from '../../../shared/models/swimmer.
 export class SwimmerFormComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private swimmerService = inject(SwimmerService);
+  private groupService = inject(GroupService);
   private router = inject(Router);
 
   swimmerId = signal<string | null>(null);
@@ -37,7 +39,7 @@ export class SwimmerFormComponent implements OnInit {
   profileImageUrl = signal<string | null>(null);
 
   // Group and stroke options
-  groupOptions = SWIM_GROUPS;
+  readonly groupOptions = this.groupService.groupNames;
   strokeOptions = STROKE_SPECIALTIES;
 
   // Validation

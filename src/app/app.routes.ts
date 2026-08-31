@@ -56,6 +56,27 @@ export const routes: Routes = [
       )
   },
   {
+    path: 'groups',
+    loadComponent: () =>
+      import('./features/groups/groups.component').then(
+        m => m.GroupsComponent
+      )
+  },
+  {
+    path: 'attendance',
+    loadComponent: () =>
+      import('./features/attendance/attendance.component').then(
+        m => m.AttendanceComponent
+      )
+  },
+  {
+    path: 'attendance/report',
+    loadComponent: () =>
+      import('./features/attendance/attendance-report/attendance-report.component').then(
+        m => m.AttendanceReportComponent
+      )
+  },
+  {
     path: '**',
     redirectTo: '/swimmers'
   }

@@ -1,0 +1,156 @@
+<!-- Header -->
+<app-header title="Attendance Report" [showBack]="true" (onBack)="goBack()"></app-header>
+
+<!-- Main Content -->
+<div class="px-5 pb-28 mt-2 space-y-4">
+
+  <!-- Inputs -->
+  <div class="bg-white rounded-sf-lg shadow-sf-card p-4 space-y-4">
+
+    <!-- Group -->
+    <div>
+      <label class="block text-sf-text-secondary text-[11px] font-semibold uppercase tracking-wide mb-2 ml-1">
+        Group
+      </label>
+      <div class="relative">
+        <i class="pi pi-users absolute left-5 top-1/2 -translate-y-1/2 text-sf-text-secondary z-10"></i>
+        <select
+          [ngModel]="selectedGroup()"
+          (ngModelChange)="selectedGroup.set($event)"
+          class="w-full pl-12 pr-10 py-3 rounded-sf-pill bg-sf-surface-2 border-none text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-sf-cyan/30"
+        >
+          <option value="" disabled>Select group</option>
+          @for (g of groupOptions(); track g) {
+            <option [value]="g">{{ g }}</option>
+          }
+        </select>
+        <i class="pi pi-chevron-down absolute right-5 top-1/2 -translate-y-1/2 text-sf-text-secondary pointer-events-none"></i>
+      </div>
+    </div>
+
+    <!-- From / To dates -->
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="block text-sf-text-secondary text-[11px] font-semibold uppercase tracking-wide mb-2 ml-1">
+          From
+        </label>
+        <div class="relative">
+          <i class="pi pi-calendar absolute left-4 top-1/2 -translate-y-1/2 text-sf-text-secondary z-10 text-sm"></i>
+          <input
+            type="date"
+            [ngModel]="fromDate()"
+            (ngModelChange)="fromDate.set($event)"
+            [max]="maxDate"
+            class="w-full pl-10 pr-3 py-3 rounded-sf-pill bg-sf-surface-2 border-none text-sm focus:outline-none focus:ring-2 focus:ring-sf-cyan/30"
+          />
+        </div>
+      </div>
+      <div>
+        <label class="block text-sf-text-secondary text-[11px] font-semibold uppercase tracking-wide mb-2 ml-1">
+          To
+        </label>
+        <div class="relative">
+          <i class="pi pi-calendar absolute left-4 top-1/2 -translate-y-1/2 text-sf-text-secondary z-10 text-sm"></i>
+          <input
+            type="date"
+            [ngModel]="toDate()"
+            (ngModelChange)="toDate.set($event)"
+            [max]="maxDate"
+            class="w-full pl-10 pr-3 py-3 rounded-sf-pill bg-sf-surface-2 border-none text-sm focus:outline-none focus:ring-2 focus:ring-sf-cyan/30"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- Generate Button -->
+    <button
+      (click)="generate()"
+      [disabled]="!hasValidInput() || isGenerating()"
+      class="w-full py-3 rounded-sf-pill bg-sf-cyan text-white font-semibold text-sm hover:bg-sf-cyan/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+    >
+      @if (isGenerating()) {
+        <i class="pi pi-spin pi-spinner mr-2"></i>Generating...
+      } @else {
+        <i class="pi pi-chart-bar mr-2"></i>Generate Report
+      }
+    </button>
+  </div>
+
+  <!-- Report Output -->
+  @if (generated()) {
+    @if (rows().length === 0) {
+      <div class="bg-white rounded-sf-lg shadow-sf-card p-10 text-center">
+        <i class="pi pi-inbox text-5xl text-sf-text-secondary/25 mb-4"></i>
+        <p class="text-sf-text-secondary text-sm">No attendance recorded for this group and period.</p>
+      </div>
+    } @else {
+
+      <!-- Summary Row -->
+      <div class="flex items-center justify-between px-1">
+        <span class="text-sf-text-secondary text-sm">
+          {{ rows().length }} swimmer{{ rows().length !== 1 ? 's' : '' }}
+          &middot; {{ totalSessions() }} session{{ totalSessions() !== 1 ? 's' : '' }}
+        </span>
+        <!-- Copy Button -->
+        <button
+          (click)="copyToClipboard()"
+          class="flex items-center gap-2 px-4 py-2 rounded-sf-pill font-semibold text-sm transition-all"
+          [class.bg-green-500]="copied()"
+          [class.text-white]="copied()"
+          [class.bg-sf-cyan]="!copied()"
+          [class.text-white]="!copied()"
+        >
+          @if (copied()) {
+            <i class="pi pi-check"></i> Copied!
+          } @else {
+            <i class="pi pi-copy"></i> Copy for WhatsApp
+          }
+        </button>
+      </div>
+
+      <!-- Swimmer Rows -->
+      <div class="space-y-2">
+        @for (row of rows(); track row.name) {
+          <div class="bg-white rounded-sf-lg shadow-sf-card px-4 py-3 flex items-center gap-3">
+            <!-- Percent Ring Indicator -->
+            <div
+              class="w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold shrink-0"
+              [class.bg-green-100]="row.percent >= 80"
+              [class.text-green-700]="row.percent >= 80"
+              [class.bg-yellow-100]="row.percent >= 50 && row.percent < 80"
+              [class.text-yellow-700]="row.percent >= 50 && row.percent < 80"
+              [class.bg-red-100]="row.percent < 50"
+              [class.text-red-600]="row.percent < 50"
+            >
+              {{ row.percent }}%
+            </div>
+
+            <!-- Name -->
+            <div class="flex-1 min-w-0">
+              <div class="font-semibold text-sf-text-primary text-sm truncate">{{ row.name }}</div>
+            </div>
+
+            <!-- Sessions -->
+            <div class="text-right shrink-0">
+              <span class="font-bold text-sf-text-primary text-sm">{{ row.attended }}</span>
+              <span class="text-sf-text-secondary text-sm">/{{ row.total }}</span>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- WhatsApp Preview -->
+      <div class="bg-white rounded-sf-lg shadow-sf-card p-4">
+        <div class="text-sf-text-secondary text-[11px] font-semibold uppercase tracking-wide mb-3">
+          Message Preview
+        </div>
+        <pre class="text-sf-text-primary text-sm leading-relaxed whitespace-pre-wrap font-sans bg-sf-surface-2 rounded-sf-md p-4">{{ whatsappMessage() }}</pre>
+      </div>
+
+    }
+  }
+
+</div>
+
+<!-- Bottom Navigation -->
+<app-bottom-nav></app-bottom-nav>
